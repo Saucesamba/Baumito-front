@@ -5,6 +5,7 @@ import { getUserRole } from '@/lib/auth'; // Импортируем нашу ф�
 import styles from './page.module.css';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useNotifications } from '@/context/NotificationContext';
 
 export default function Home() {
     const [ads, setAds] = useState([]);
@@ -12,6 +13,7 @@ export default function Home() {
     const [role, setRole] = useState<string | null>(null);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const router = useRouter();
+    const { unreadCount } = useNotifications();
 
     useEffect(() => {
         // Проверяем состояние входа
@@ -44,17 +46,12 @@ export default function Home() {
                 <div className={styles.nav}>
                     {isLoggedIn ? (
                         <>
-                            {/* Кнопка ЧАТОВ */}
-                            <Link href="/chats" className={styles.navLink}>💬 Сообщения</Link>
-
-                            {/* Кнопка МОДЕРАЦИИ (только для админа) */}
-                            {role === 'admin' && (
-                                <Link href="/admin/moderation" className={styles.adminLink}>🛡️ Модерация</Link>
-                            )}
-                            <Link href="/profile" className={styles.navLink}>👤 Профиль</Link>
-
-                            <Link href="/ads/create" className={styles.createBtn}>+ Подать объявление</Link>
-
+                            <Link href="/chats" className={styles.navLink}>
+                                Сообщения
+                                {unreadCount > 0 && <span className={styles.badge}>{unreadCount}</span>}
+                            </Link>
+                            <Link href="/profile" className={styles.navLink}>Профиль</Link>
+                            <Link href="/ads/create" className={styles.createBtn}>Подать объявление</Link>
                             <button onClick={handleLogout} className={styles.logoutBtn}>Выход</button>
                         </>
                     ) : (
@@ -86,10 +83,12 @@ export default function Home() {
                                 </div>
                                 <div className={styles.cardBody}>
                                     <div className={styles.dealType}>
-                                        {ad.deal_type === 'sell' ? 'Продажа' : 'Аренда'}
+                                        {ad.deal_type === 'sell' ? '● Продажа' : '● Аренда'}
                                     </div>
                                     <h3 className={styles.title}>{ad.title}</h3>
-                                    <p className={styles.price}>{ad.price.toLocaleString()} ₽</p>
+                                    <div className={styles.price}>
+                                        {ad.price.toLocaleString()} ₽
+                                    </div>
                                 </div>
                             </Link>
                         ))}

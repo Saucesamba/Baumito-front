@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 import api from '@/lib/api';
 import styles from './chats.module.css';
 import Link from 'next/link';
+import { useNotifications } from '@/context/NotificationContext';
 
 export default function ChatsPage() {
     const [chats, setChats] = useState([]);
@@ -11,6 +12,7 @@ export default function ChatsPage() {
     const [newMessage, setNewMessage] = useState('');
     const ws = useRef<WebSocket | null>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const { refreshUnread, lastMessage } = useNotifications(); // Берем данные из контекста
 
     // Автопрокрутка вниз
     const scrollToBottom = () => {
@@ -22,33 +24,33 @@ export default function ChatsPage() {
     }, []);
 
     useEffect(() => {
-        const token = localStorage.getItem('token');
-        if (!token) return;
-
-        ws.current = new WebSocket(`ws://localhost:8080/api/v1/ws?token=${token}`);
-
-        ws.current.onmessage = (event) => {
-            const data = JSON.parse(event.data);
-            // Если пришло сообщение для текущего чата
-            if (activeChat && (data.chat_id === activeChat.id || data.ad_id === activeChat.ad_id)) {
-                setMessages(prev => [...prev, data]);
+        if (lastMessage) {
+            // Если открыт чат, в который пришло сообщение — добавляем его в список
+            if (activeChat && lastMessage.chat_id === activeChat.id) {
+                setMessages(prev => [...prev, lastMessage]);
+                // Сразу помечаем как прочитанное, так как мы в этом чате
+                api.patch(`/chats/${activeChat.id}/read`).then(() => refreshUnread());
             }
-            // Обновляем список чатов
+            // В любом случае обновляем список чатов слева
             api.get('/chats').then(res => setChats(res.data.data || []));
-        };
-
-        return () => ws.current?.close();
-    }, [activeChat]);
+        }
+    }, [lastMessage]);
 
     useEffect(() => {
         scrollToBottom();
     }, [messages]);
 
-    const selectChat = (chat: any) => {
+    const selectChat = async (chat: any) => {
         setActiveChat(chat);
-        api.get(`/chats/${chat.id}/messages`).then(res => {
-            setMessages(res.data.data || []);
-        });
+
+        // Помечаем как прочитанное
+        await api.patch(`/chats/${chat.id}/read`);
+
+        // СРАЗУ обновляем глобальный счетчик, чтобы цифра в шапке уменьшилась
+        refreshUnread();
+
+        // Грузим сообщения...
+        api.get(`/chats/${chat.id}/messages`).then(res => setMessages(res.data.data));
     };
 
     const sendMessage = async (e: React.FormEvent) => {

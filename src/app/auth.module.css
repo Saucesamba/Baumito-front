@@ -3,84 +3,95 @@
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    background-color: #f6f6f6;
+    background-color: var(--light-gray);
 }
 
 .authCard {
-    background: white;
-    padding: 40px;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    background: var(--white);
+    padding: 48px;
+    border-radius: 32px;
+    box-shadow: 0 20px 40px rgba(40, 54, 24, 0.05);
     width: 100%;
-    max-width: 400px;
+    max-width: 440px;
 }
 
 .title {
-    font-size: 24px;
-    font-weight: 700;
-    margin-bottom: 24px;
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 32px;
     text-align: center;
+    color: var(--black-forest);
+    letter-spacing: -1px;
 }
 
 .formGroup {
-    margin-bottom: 16px;
+    margin-bottom: 20px;
 }
 
 .label {
     display: block;
-    font-size: 14px;
-    margin-bottom: 6px;
-    color: #666;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--black-forest);
+    opacity: 0.6;
 }
 
 .input {
     width: 100%;
-    padding: 12px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
+    padding: 14px 18px;
+    border: 1.5px solid #eee;
+    border-radius: 14px;
     font-size: 16px;
     outline: none;
+    background: var(--white);
 }
 
 .input:focus {
-    border-color: #ff611d;
+    border-color: var(--clay);
+    box-shadow: 0 0 0 4px rgba(221, 161, 94, 0.1);
 }
 
 .button {
     width: 100%;
-    padding: 12px;
-    background: #ff611d;
-    color: white;
+    padding: 16px;
+    background: var(--black-forest);
+    color: var(--white);
     border: none;
-    border-radius: 8px;
+    border-radius: 14px;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    margin-top: 10px;
+    margin-top: 12px;
 }
 
 .button:hover {
-    background: #e5561a;
+    background: var(--copper);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(188, 108, 37, 0.2);
 }
 
 .switchText {
     text-align: center;
-    margin-top: 20px;
+    margin-top: 24px;
     font-size: 14px;
-    color: #666;
+    color: var(--black-forest);
+    opacity: 0.7;
 }
 
 .link {
-    color: #ff611d;
+    color: var(--copper);
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .error {
-    background: #fff0f0;
-    color: #d32f2f;
-    padding: 10px;
-    border-radius: 4px;
-    margin-bottom: 15px;
+    background: #FFF0F0;
+    color: #D32F2F;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 20px;
     font-size: 14px;
+    font-weight: 500;
+    border-left: 4px solid #D32F2F;
 }

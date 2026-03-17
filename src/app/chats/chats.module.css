@@ -1,184 +1,125 @@
 .container {
     display: flex;
-    height: calc(100vh - 0px); /* На весь экран */
-    background-color: #f0f2f5;
-    font-family: inherit;
+    height: 100vh;
+    background: var(--white);
 }
 
-/* ЛЕВАЯ ПАНЕЛЬ (СПИСОК) */
 .sidebar {
-    width: 380px;
-    background: white;
-    border-right: 1px solid #e0e0e0;
+    width: 400px;
+    background: var(--white);
+    border-right: 1px solid var(--light-gray);
     display: flex;
     flex-direction: column;
 }
 
 .header {
-    padding: 20px;
-    border-bottom: 1px solid #f0f0f0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.header a {
-    text-decoration: none;
-    color: #ff611d;
-    font-weight: 600;
-    font-size: 14px;
+    background: var(--white);
+    padding: 30px;
+    border-bottom: 1px solid var(--light-gray);
 }
 
 .chatList {
-    flex: 1;
     overflow-y: auto;
+    flex: 1;
 }
 
 .chatItem {
-    padding: 16px 20px;
+    padding: 24px 30px;
+    border-bottom: 1px solid var(--light-gray);
     cursor: pointer;
-    border-bottom: 1px solid #f8f8f8;
-    transition: background 0.2s;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    transition: all 0.2s;
 }
 
 .chatItem:hover {
-    background-color: #f5f5f5;
+    background: var(--light-gray);
 }
 
 .chatItem.active {
-    background-color: #fff4ef;
-    border-left: 4px solid #ff611d;
+    background: var(--cream);
+    border-left: 4px solid var(--copper);
 }
 
 .chatTitle {
     font-weight: 700;
     font-size: 15px;
-    color: #222;
-    margin: 0;
+    margin-bottom: 4px;
 }
 
 .lastMsg {
     font-size: 13px;
-    color: #888;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    opacity: 0.5;
 }
 
-/* ПРАВАЯ ПАНЕЛЬ (ОКНО ЧАТА) */
+/* Область сообщений */
 .chatArea {
     flex: 1;
     display: flex;
     flex-direction: column;
-    background-color: #f6f6f6;
-    position: relative;
-}
-
-.activeChatHeader {
-    background: white;
-    padding: 15px 25px;
-    border-bottom: 1px solid #e0e0e0;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    background: var(--light-gray);
 }
 
 .messages {
     flex: 1;
-    padding: 20px 40px;
+    padding: 40px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
 
-/* ОБЛАЧКА СООБЩЕНИЙ */
-.messageRow {
-    display: flex;
-    width: 100%;
-}
-
+.messageRow { display: flex; width: 100%; }
 .myMsgRow { justify-content: flex-end; }
-.theirMsgRow { justify-content: flex-start; }
+.theirMsgRow { justify-content: flex- some-start; }
 
 .bubble {
-    max-width: 60%;
-    padding: 10px 16px;
-    font-size: 14px;
+    max-width: 70%;
+    padding: 14px 20px;
+    font-size: 15px;
     line-height: 1.5;
-    position: relative;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
 }
 
 .myMsg {
-    background-color: #ff611d;
-    color: white;
-    border-radius: 18px 18px 2px 18px;
+    background: var(--black-forest);
+    color: var(--white);
+    border-radius: 20px 20px 4px 20px;
 }
 
 .theirMsg {
-    background-color: white;
-    color: #222;
-    border-radius: 18px 18px 18px 2px;
+    background: var(--white);
+    color: var(--black-forest);
+    border-radius: 20px 20px 20px 4px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
 }
 
-/* ПОЛЕ ВВОДА */
 .inputArea {
-    padding: 20px 30px;
-    background: white;
+    padding: 24px 40px;
+    background: var(--white);
     display: flex;
-    gap: 15px;
-    align-items: center;
-    border-top: 1px solid #e0e0e0;
+    gap: 16px;
 }
 
 .inputArea input {
     flex: 1;
-    padding: 14px 20px;
-    border: 1px solid #e0e0e0;
-    border-radius: 25px;
+    background: var(--light-gray);
+    border: none;
+    border-radius: 16px;
+    padding: 16px 24px;
     font-size: 15px;
     outline: none;
-    background: #f9f9f9;
-    transition: border 0.2s;
-}
-
-.inputArea input:focus {
-    border-color: #ff611d;
-    background: white;
 }
 
 .inputArea button {
-    background: #ff611d;
+    background: var(--black-forest);
     color: white;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
     border: none;
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    font-weight: bold;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.2s;
+    font-size: 20px;
 }
 
 .inputArea button:hover {
+    background: var(--copper);
     transform: scale(1.05);
-    background: #e5561a;
-}
-
-.empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    color: #aaa;
-}
-
-.emptyIcon {
-    font-size: 50px;
-    margin-bottom: 10px;
 }
