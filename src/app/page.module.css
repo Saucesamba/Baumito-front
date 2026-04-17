@@ -1,200 +1,355 @@
-.container {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0 40px;
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
 }
 
-.header {
+.topBar {
+    margin-bottom: 0;
+}
+
+.main {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: var(--space-8);
+}
+
+.logoWrap {
+    display: flex;
     align-items: center;
-    padding: 24px 0;
-    margin-bottom: 60px;
-    position: sticky;
-    top: 0;
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(10px);
-    z-index: 100;
+    gap: 18px;
 }
 
 .logo {
-    font-size: 26px;
-    font-weight: 900;
-    color: var(--black-forest);
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
     text-decoration: none;
-    letter-spacing: -1px;
 }
 
-.nav {
+.logoText {
     display: flex;
-    align-items: center;
-    gap: 32px;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.logoTitle {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.logoSubtitle {
+    color: var(--color-text-soft);
+    font-size: 12px;
+    letter-spacing: 0.02em;
 }
 
 .navLink {
-    text-decoration: none;
-    color: var(--black-forest);
-    font-weight: 500;
-    font-size: 14px;
-    opacity: 0.7;
+    position: relative;
 }
 
-.navLink:hover { opacity: 1; }
-
-.createBtn {
-    background: var(--black-forest);
-    color: var(--white);
-    padding: 12px 24px;
-    border-radius: 12px;
-    font-weight: 600;
-    font-size: 14px;
-    border: none;
-    cursor: pointer;
-}
-
-.createBtn:hover {
-    background: var(--copper);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(188, 108, 37, 0.2);
+.badge {
+    min-width: 26px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(14, 139, 111, 0.12);
+    color: var(--color-green);
+    font-size: 11px;
+    font-weight: 700;
 }
 
 .logoutBtn {
-    background: none;
-    border: 1px solid #eee;
-    padding: 8px 16px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 13px;
-    color: #999;
+    color: var(--color-text-soft);
 }
 
-/* ОБНОВЛЕННАЯ СЕТКА */
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 32px;
-    padding-bottom: 80px;
+.introCard {
+    padding: 32px;
 }
 
-/* КАРТОЧКА */
-.card {
-    background: var(--white);
-    text-decoration: none;
-    color: inherit;
+.introCopy h1 {
+    margin: 0 0 10px;
+    font-size: clamp(34px, 5vw, 54px);
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 0.95;
+}
+
+.introCopy p {
+    margin: 0;
+    color: var(--color-text-soft);
+    line-height: 1.6;
+}
+
+.catalogSection {
     display: flex;
     flex-direction: column;
-    border-radius: 28px;
-    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.filterBar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(180px, 0.8fr)) auto auto;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.searchInput {
+    min-width: 0;
+}
+
+.filterSelect {
+    min-width: 0;
+}
+
+.listToolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 18px;
+}
+
+.limitControl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-text-soft);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.limitSelect {
+    min-width: 96px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 24px;
+}
+
+.card {
     position: relative;
-    border: 1px solid rgba(0, 0, 0, 0.03); /* Почти незаметная граница */
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow: var(--shadow-panel), var(--shadow-inset);
+    color: inherit;
+    text-decoration: none;
+    overflow: hidden;
+    transition:
+        transform var(--transition-soft),
+        box-shadow var(--transition-soft),
+        border-color var(--transition-fast);
+}
+
+.card::after {
+    content: "";
+    position: absolute;
+    inset: auto -40px -70px auto;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(242, 163, 59, 0.12) 0%, rgba(242, 163, 59, 0) 72%);
+    pointer-events: none;
 }
 
 .card:hover {
-    transform: translateY(-8px);
-    border-color: rgba(96, 108, 56, 0.1);
-    box-shadow: 0 20px 40px rgba(40, 54, 24, 0.08); /* Мягкая глубокая тень */
+    transform: translateY(-6px);
+    border-color: rgba(14, 139, 111, 0.16);
+    box-shadow: 0 32px 72px rgba(144, 118, 93, 0.18), var(--shadow-inset);
 }
 
-/* КОНТЕЙНЕР ДЛЯ ФОТО */
 .imagePlaceholder {
-    width: 100%;
-    aspect-ratio: 1 / 1.1; /* Чуть вытянутые по вертикали карточки выглядят дороже */
-    background-color: #F9F9F7;
-    border-radius: 24px;
-    overflow: hidden;
     position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1.04;
+    overflow: hidden;
+    border-radius: 26px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(242, 237, 231, 0.92) 100%);
+}
+
+.imagePlaceholder span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: var(--color-text-faint);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
 }
 
 .cardImg {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card:hover .cardImg {
-    transform: scale(1.08);
+    transform: scale(1.05);
 }
 
-/* ПУСТОЕ ФОТО (Заглушка) */
-.imagePlaceholder span {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    color: #CCC;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-}
-
-/* ИНФОРМАЦИЯ В КАРТОЧКЕ */
 .cardBody {
-    padding: 20px 12px 12px 12px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px 8px 8px;
+}
+
+.cardTop {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
 }
 
 .dealType {
-    font-size: 10px;
-    font-weight: 800;
-    color: var(--clay);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    min-height: 32px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    color: var(--color-text-soft);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    letter-spacing: 1.2px;
-    margin-bottom: 8px;
-    display: inline-block;
-    padding: 2px 0;
+}
+
+.dealType::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-green);
+    box-shadow: 0 0 0 6px rgba(14, 139, 111, 0.12);
+}
+
+.dealType[data-tone="orange"]::before {
+    background: var(--color-orange);
+    box-shadow: 0 0 0 6px rgba(242, 163, 59, 0.14);
+}
+
+.cardMeta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    height: 42px;
+    border-radius: 18px;
+    background: rgba(242, 163, 59, 0.12);
+    color: #d6841f;
+    font-size: 18px;
+}
+
+.cardMetaButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    height: 42px;
+    border-radius: 18px;
+    background: rgba(242, 163, 59, 0.12);
+    color: #d6841f;
+    font-size: 18px;
+    cursor: pointer;
 }
 
 .title {
-    font-size: 17px;
-    font-weight: 600;
-    color: var(--black-forest);
-    margin: 0 0 10px 0;
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2; /* Ограничение в 2 строки */
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    height: 48px; /* Фиксированная высота для выравнивания цен */
+    margin: 0;
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+}
+
+.priceRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: auto;
 }
 
 .price {
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--black-forest);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+}
+
+.loader {
+    padding: 80px 24px;
+    text-align: center;
+    color: var(--color-text-soft);
+}
+
+.emptyCatalog {
+    padding: 34px;
+}
+
+.pagination {
     display: flex;
     align-items: center;
-    gap: 4px;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 28px;
 }
 
-.price::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: rgba(0, 0, 0, 0.05);
-    margin-left: 10px;
+.paginationText {
+    color: var(--color-text-soft);
+    font-size: 14px;
+    font-weight: 600;
 }
 
-/* БЕЙДЖ (например, для уведомлений или статуса) */
-.badge {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    background: var(--white);
-    color: var(--black-forest);
-    padding: 6px 14px;
-    border-radius: 100px;
-    font-size: 11px;
-    font-weight: 700;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    z-index: 2;
-}
+@media (max-width: 640px) {
+    .page {
+        gap: 56px;
+    }
 
-/* ЛОГОТИП И ШАПКА (небольшой ретушь) */
-.logo {
-    font-size: 24px;
-    font-weight: 950; /* Максимальный жир для стиля */
-    color: var(--black-forest);
-    letter-spacing: -1.5px;
-    text-transform: uppercase;
+    .introCard {
+        padding: 24px;
+    }
+
+    .filterBar {
+        grid-template-columns: 1fr;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .listToolbar {
+        justify-content: stretch;
+    }
+
+    .limitControl {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pagination {
+        flex-direction: column;
+    }
+
+    .title {
+        font-size: 20px;
+    }
+
+    .price {
+        font-size: 24px;
+    }
 }

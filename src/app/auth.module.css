@@ -1,97 +1,119 @@
 .authContainer {
+    position: relative;
+    z-index: var(--z-base);
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
     min-height: 100vh;
-    background-color: var(--light-gray);
+    padding: 28px;
 }
 
 .authCard {
-    background: var(--white);
-    padding: 48px;
-    border-radius: 32px;
-    box-shadow: 0 20px 40px rgba(40, 54, 24, 0.05);
-    width: 100%;
-    max-width: 440px;
+    width: min(100%, 480px);
+    padding: 42px;
+    border-radius: 40px;
+    background: var(--color-surface);
+    border: 1px solid rgba(255, 255, 255, 0.84);
+    box-shadow: var(--shadow-panel), var(--shadow-inset);
 }
 
 .title {
-    font-size: 28px;
-    font-weight: 800;
-    margin-bottom: 32px;
+    margin: 0 0 14px;
     text-align: center;
-    color: var(--black-forest);
-    letter-spacing: -1px;
+    font-size: clamp(34px, 6vw, 48px);
+    font-weight: 700;
+    letter-spacing: -0.06em;
 }
 
 .formGroup {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
 .label {
     display: block;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 8px;
-    color: var(--black-forest);
-    opacity: 0.6;
+    margin-bottom: 10px;
+    color: var(--color-text-soft);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
 }
 
 .input {
     width: 100%;
-    padding: 14px 18px;
-    border: 1.5px solid #eee;
-    border-radius: 14px;
-    font-size: 16px;
+    min-height: 58px;
+    padding: 0 20px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(247, 240, 232, 0.95) 100%);
+    box-shadow: var(--shadow-inset);
+    color: var(--color-text);
     outline: none;
-    background: var(--white);
+    transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        transform var(--transition-soft);
 }
 
 .input:focus {
-    border-color: var(--clay);
-    box-shadow: 0 0 0 4px rgba(221, 161, 94, 0.1);
+    border-color: rgba(14, 139, 111, 0.26);
+    box-shadow:
+        0 0 0 4px rgba(14, 139, 111, 0.1),
+        var(--shadow-inset);
 }
 
 .button {
     width: 100%;
-    padding: 16px;
-    background: var(--black-forest);
-    color: var(--white);
-    border: none;
-    border-radius: 14px;
-    font-size: 16px;
-    font-weight: 700;
+    min-height: 56px;
+    margin-top: 10px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, var(--color-green) 0%, var(--color-green-deep) 100%);
+    box-shadow: var(--shadow-accent), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    color: #fffbf8;
     cursor: pointer;
-    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    transition:
+        transform var(--transition-soft),
+        box-shadow var(--transition-soft);
 }
 
 .button:hover {
-    background: var(--copper);
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(188, 108, 37, 0.2);
+    box-shadow: 0 24px 44px rgba(6, 106, 89, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .switchText {
+    margin: 24px 0 0;
     text-align: center;
-    margin-top: 24px;
-    font-size: 14px;
-    color: var(--black-forest);
-    opacity: 0.7;
+    color: var(--color-text-soft);
+    line-height: 1.7;
 }
 
 .link {
-    color: var(--copper);
-    text-decoration: none;
+    color: var(--color-green);
     font-weight: 700;
+    text-decoration: none;
 }
 
 .error {
-    background: #FFF0F0;
-    color: #D32F2F;
-    padding: 12px;
-    border-radius: 10px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border-radius: 22px;
+    background: var(--color-danger-soft);
+    border: 1px solid rgba(201, 93, 71, 0.16);
+    color: var(--color-danger);
     font-size: 14px;
-    font-weight: 500;
-    border-left: 4px solid #D32F2F;
+    line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+    .authContainer {
+        padding: 16px;
+    }
+
+    .authCard {
+        padding: 30px 22px;
+        border-radius: 32px;
+    }
 }

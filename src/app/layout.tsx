@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { NotificationProvider } from "@/context/NotificationContext";
+import AppFooter from "@/components/AppFooter";
+import { readAppConfig } from "@/lib/app-config";
 
 
 const geistSans = Geist({
@@ -15,8 +17,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "Campus Marketplace", // Можно сразу сменить заголовок
-    description: "Университетская платформа объявлений",
+    title: "Campus Marketplace",
+    description: "Премиальная платформа объявлений и переписок для кампуса",
 };
 
 export default function RootLayout({
@@ -24,12 +26,14 @@ export default function RootLayout({
                                    }: Readonly<{
     children: React.ReactNode;
 }>) {
+    const appConfig = readAppConfig();
+
     return (
-        <html lang="en">
+        <html lang="ru">
         <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        {/* Оборачиваем всё приложение в провайдер уведомлений */}
         <NotificationProvider>
             {children}
+            <AppFooter adminId={appConfig.admin_id} supportAdId={appConfig.support_ad_id} />
         </NotificationProvider>
         </body>
         </html>

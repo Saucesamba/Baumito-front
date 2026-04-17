@@ -1,43 +1,82 @@
 'use client';
-import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
-import api from '@/lib/api';
+
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import api, { WS_BASE_URL } from '@/lib/api';
+
+type ToastTone = 'success' | 'error' | 'info';
+
+type LastMessage = {
+    type?: string;
+    chat_id?: string;
+    content?: string;
+    sender_id?: string;
+};
+
+type Toast = {
+    id: number;
+    message: string;
+    tone: ToastTone;
+};
 
 const NotificationContext = createContext<{
     unreadCount: number;
     refreshUnread: () => void;
-    lastMessage: any; // Добавляем поле для последнего пришедшего сообщения
-}>({ unreadCount: 0, refreshUnread: () => {}, lastMessage: null });
+    lastMessage: LastMessage | null;
+    showToast: (message: string, tone?: ToastTone) => void;
+}>({
+    unreadCount: 0,
+    refreshUnread: () => {},
+    lastMessage: null,
+    showToast: () => {},
+});
 
 export const NotificationProvider = ({ children }: { children: React.ReactNode }) => {
     const [unreadCount, setUnreadCount] = useState(0);
-    const [lastMessage, setLastMessage] = useState<any>(null);
+    const [lastMessage, setLastMessage] = useState<LastMessage | null>(null);
+    const [toasts, setToasts] = useState<Toast[]>([]);
     const ws = useRef<WebSocket | null>(null);
+    const toastIdRef = useRef(0);
+
+    const showToast = (message: string, tone: ToastTone = 'info') => {
+        toastIdRef.current += 1;
+        const id = toastIdRef.current;
+
+        setToasts((prev) => [...prev, { id, message, tone }]);
+
+        window.setTimeout(() => {
+            setToasts((prev) => prev.filter((toast) => toast.id !== id));
+        }, 3200);
+    };
 
     const refreshUnread = async () => {
         try {
             const res = await api.get('/chats/unread/count');
             setUnreadCount(res.data.count || 0);
-        } catch (e) { console.error(e); }
+        } catch (e) {
+            console.error(e);
+        }
     };
 
     useEffect(() => {
         const token = localStorage.getItem('token');
-        if (!token) return;
+        if (!token) {
+            return;
+        }
 
         refreshUnread();
 
         const connectWS = () => {
-            ws.current = new WebSocket(`ws://localhost:8080/api/v1/ws?token=${token}`);
+            ws.current = new WebSocket(`${WS_BASE_URL}/ws?token=${token}`);
 
             ws.current.onmessage = (event) => {
                 const data = JSON.parse(event.data);
                 if (data.type === 'new_message') {
-                    setLastMessage(data); // Сохраняем сообщение, чтобы ChatsPage его увидел
-                    refreshUnread();      // Обновляем счетчик
+                    setLastMessage(data);
+                    refreshUnread();
                 }
             };
 
-            ws.current.onclose = () => setTimeout(connectWS, 3000); // Реконнект при обрыве
+            ws.current.onclose = () => window.setTimeout(connectWS, 3000);
         };
 
         connectWS();
@@ -45,8 +84,15 @@ export const NotificationProvider = ({ children }: { children: React.ReactNode }
     }, []);
 
     return (
-        <NotificationContext.Provider value={{ unreadCount, refreshUnread, lastMessage }}>
+        <NotificationContext.Provider value={{ unreadCount, refreshUnread, lastMessage, showToast }}>
             {children}
+            <div className="toastStack" aria-live="polite" aria-atomic="true">
+                {toasts.map((toast) => (
+                    <div key={toast.id} className={`toastItem toastItem--${toast.tone}`}>
+                        {toast.message}
+                    </div>
+                ))}
+            </div>
         </NotificationContext.Provider>
     );
 };

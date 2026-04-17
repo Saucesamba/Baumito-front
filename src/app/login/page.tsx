@@ -15,13 +15,9 @@ export default function LoginPage() {
         e.preventDefault();
         try {
             const res = await api.post('/auth/login', { email, password });
-
-            // СОХРАНЯЕМ ОБА ЗНАЧЕНИЯ
             localStorage.setItem('token', res.data.token);
-            localStorage.setItem('role', res.data.role);
-
             router.push('/');
-        } catch (err) {
+        } catch {
             setError('Неверный логин или пароль');
         }
     };

@@ -19,9 +19,14 @@ export default function RegisterPage() {
         setError('');
         try {
             await api.post('/auth/register', formData);
-            // После регистрации отправляем на логин
-            router.push('/login');
-        } catch (err: any) {
+            const loginRes = await api.post('/auth/login', {
+                email: formData.email,
+                password: formData.password,
+            });
+
+            localStorage.setItem('token', loginRes.data.token);
+            router.push('/');
+        } catch {
             setError('Ошибка при регистрации. Возможно, email уже занят.');
         }
     };

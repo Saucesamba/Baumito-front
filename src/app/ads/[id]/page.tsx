@@ -1,84 +1,144 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import api from '@/lib/api';
-import styles from './details.module.css';
-import Link from 'next/link';
-import { getUserId } from '@/lib/auth';
 
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import api, { resolveMediaUrl } from '@/lib/api';
+import { getUserId } from '@/lib/auth';
+import { useNotifications } from '@/context/NotificationContext';
+import styles from './details.module.css';
+
+type DealType = 'sell' | 'rent' | 'exchange' | 'free';
+
+type AdImage = {
+    id: string;
+    image_url: string;
+    is_main: boolean;
+};
+
+type Ad = {
+    id: string;
+    user_id: string;
+    title: string;
+    description: string;
+    price: number;
+    deal_type: DealType;
+    main_image?: string | null;
+    images?: AdImage[];
+    extra_props?: Record<string, string | number | boolean>;
+};
+
+const dealTypeLabels: Record<DealType, string> = {
+    sell: 'Продажа',
+    rent: 'Аренда',
+    exchange: 'Обмен',
+    free: 'Даром',
+};
 
 export default function AdDetailsPage() {
-    const { id } = useParams();
+    const params = useParams<{ id: string }>();
     const router = useRouter();
-    const [ad, setAd] = useState<any>(null);
+    const [ad, setAd] = useState<Ad | null>(null);
     const [loading, setLoading] = useState(true);
-
-    const currentUserId = getUserId();
-
-    // 1. Добавить в избранное
-    const handleFavorite = async () => {
-        try {
-            await api.post(`/ads/${id}/favorite`);
-            alert("Добавлено в избранное!");
-        } catch (err) { alert("Войдите, чтобы сохранять объявления"); }
-    };
-
-    // 2. Пожаловаться
-    const handleReport = async () => {
-        const reason = prompt("Опишите причину жалобы:");
-        if (!reason) return;
-        try {
-            await api.post(`/ads/${id}/report`, { reason });
-            alert("Жалоба отправлена");
-        } catch (err) { alert("Ошибка при отправке"); }
-    };
-
-    // 3. Удалить (только владелец)
-    const handleDelete = async () => {
-        if (!confirm("Вы уверены, что хотите удалить объявление?")) return;
-        try {
-            await api.delete(`/ads/${id}`);
-            router.push('/');
-        } catch (err) { alert("Ошибка при удалении"); }
-    };
-
-    // Состояние для текущей фотографии в карусели
     const [currentImgIndex, setCurrentImgIndex] = useState(0);
+    const [isReportOpen, setIsReportOpen] = useState(false);
+    const [reportReason, setReportReason] = useState('');
+    const [reportLoading, setReportLoading] = useState(false);
+    const currentUserId = getUserId();
+    const id = params.id;
+    const { showToast } = useNotifications();
 
     useEffect(() => {
         api.get(`/ads/${id}`)
-            .then(res => setAd(res.data))
+            .then((res) => setAd(res.data))
             .catch(() => router.push('/'))
             .finally(() => setLoading(false));
-    }, [id]);
+    }, [id, router]);
+
+    const handleFavorite = async () => {
+        try {
+            await api.post(`/ads/${id}/favorite`);
+            showToast('Объявление добавлено в избранное', 'success');
+        } catch {
+            showToast('Войдите, чтобы сохранять объявления', 'error');
+        }
+    };
+
+    const handleReport = async () => {
+        if (!reportReason.trim()) {
+            showToast('Опишите причину жалобы', 'error');
+            return;
+        }
+
+        try {
+            setReportLoading(true);
+            await api.post(`/ads/${id}/report`, { reason: reportReason.trim() });
+            showToast('Жалоба отправлена', 'success');
+            setIsReportOpen(false);
+            setReportReason('');
+        } catch {
+            showToast('Ошибка при отправке жалобы', 'error');
+        } finally {
+            setReportLoading(false);
+        }
+    };
+
+    const handleDelete = async () => {
+        if (!confirm('Вы уверены, что хотите удалить объявление?')) {
+            return;
+        }
+
+        try {
+            await api.delete(`/ads/${id}`);
+            router.push('/');
+        } catch {
+            showToast('Ошибка при удалении', 'error');
+        }
+    };
 
     const handleStartChat = async () => {
         try {
             await api.post('/chats/messages', {
                 ad_id: id,
-                content: "Привет! Меня заинтересовало ваше объявление."
+                content: 'Привет! Меня заинтересовало ваше объявление.',
             });
             router.push('/chats');
-        } catch (err) {
+        } catch {
             router.push('/login');
         }
     };
 
-    // Функции переключения фото
+    if (loading) {
+        return <div className={styles.container}>Загрузка...</div>;
+    }
+
+    if (!ad) {
+        return null;
+    }
+
+    const images = ad.images?.length
+        ? ad.images
+        : ad.main_image
+            ? [{ id: 'main', image_url: ad.main_image, is_main: true }]
+            : [];
+
+    const hasImages = images.length > 0;
+
     const nextPhoto = () => {
-        if (!ad.images) return;
-        setCurrentImgIndex((prev) => (prev + 1) % ad.images.length);
+        if (!hasImages) {
+            return;
+        }
+
+        setCurrentImgIndex((prev) => (prev + 1) % images.length);
     };
 
     const prevPhoto = () => {
-        if (!ad.images) return;
-        setCurrentImgIndex((prev) => (prev - 1 + ad.images.length) % ad.images.length);
+        if (!hasImages) {
+            return;
+        }
+
+        setCurrentImgIndex((prev) => (prev - 1 + images.length) % images.length);
     };
-
-    if (loading) return <div className={styles.container}>Загрузка...</div>;
-    if (!ad) return null;
-
-    const hasImages = ad.images && ad.images.length > 0;
 
     return (
         <div className={styles.container}>
@@ -94,35 +154,35 @@ export default function AdDetailsPage() {
                             <>
                                 <div className={styles.mainImageWrapper}>
                                     <img
-                                        src={`http://localhost:9000${ad.images[currentImgIndex].image_url}`}
+                                        src={resolveMediaUrl(images[currentImgIndex].image_url)}
                                         alt={ad.title}
                                         className={styles.mainImage}
                                     />
 
-                                    {/* Кнопки управления появляются только если фото > 1 */}
-                                    {ad.images.length > 1 && (
+                                    {images.length > 1 && (
                                         <>
                                             <button className={`${styles.navBtn} ${styles.prev}`} onClick={prevPhoto}>‹</button>
                                             <button className={`${styles.navBtn} ${styles.next}`} onClick={nextPhoto}>›</button>
                                             <div className={styles.counter}>
-                                                {currentImgIndex + 1} / {ad.images.length}
+                                                {currentImgIndex + 1} / {images.length}
                                             </div>
                                         </>
                                     )}
                                 </div>
 
-                                {/* Миниатюры под главным фото */}
-                                <div className={styles.thumbnails}>
-                                    {ad.images.map((img: any, idx: number) => (
-                                        <div
-                                            key={img.id}
-                                            className={`${styles.thumbItem} ${idx === currentImgIndex ? styles.activeThumb : ''}`}
-                                            onClick={() => setCurrentImgIndex(idx)}
-                                        >
-                                            <img src={`http://localhost:9000${img.image_url}`} alt="мини" />
-                                        </div>
-                                    ))}
-                                </div>
+                                {images.length > 1 && (
+                                    <div className={styles.thumbnails}>
+                                        {images.map((image, idx) => (
+                                            <div
+                                                key={image.id}
+                                                className={`${styles.thumbItem} ${idx === currentImgIndex ? styles.activeThumb : ''}`}
+                                                onClick={() => setCurrentImgIndex(idx)}
+                                            >
+                                                <img src={resolveMediaUrl(image.image_url)} alt="миниатюра" />
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                             </>
                         ) : (
                             <div className={styles.noPhoto}>Фотографий нет</div>
@@ -138,20 +198,21 @@ export default function AdDetailsPage() {
                         Написать продавцу
                     </button>
 
-                    {/* КНОПКИ ДЕЙСТВИЙ */}
                     <div className={styles.actionRow}>
-                        <button onClick={handleFavorite} className={styles.favBtn}>💙 В избранное</button>
-                        <button onClick={handleReport} className={styles.reportBtn}>🚩 Пожаловаться</button>
+                        <button onClick={handleFavorite} className={styles.favBtn}>В избранное</button>
+                        <button onClick={() => setIsReportOpen(true)} className={styles.reportBtn}>Пожаловаться</button>
                     </div>
 
-                    {/* КНОПКА УДАЛЕНИЯ (показываем только владельцу) */}
                     {currentUserId === ad.user_id && (
-                        <button onClick={handleDelete} className={styles.deleteBtn}>🗑️ Удалить моё объявление</button>
+                        <>
+                            <Link href={`/ads/${ad.id}/edit`} className={styles.editBtn}>Редактировать объявление</Link>
+                            <button onClick={handleDelete} className={styles.deleteBtn}>Удалить моё объявление</button>
+                        </>
                     )}
-                    
+
                     <div className={styles.sellerInfo}>
-                        <p>ID Продавца: {ad.user_id.substring(0, 8)}...</p>
-                        <p>Тип: {ad.deal_type === 'sell' ? 'Продажа' : 'Аренда'}</p>
+                        <p>ID продавца: {ad.user_id.substring(0, 8)}...</p>
+                        <p>Тип сделки: {dealTypeLabels[ad.deal_type]}</p>
                     </div>
                 </div>
 
@@ -163,14 +224,58 @@ export default function AdDetailsPage() {
                         <div className={styles.props}>
                             <h3>Характеристики</h3>
                             <ul>
-                                {Object.entries(ad.extra_props).map(([key, val]: any) => (
-                                    <li key={key}><strong>{key}:</strong> {val}</li>
+                                {Object.entries(ad.extra_props).map(([key, value]) => (
+                                    <li key={key}>
+                                        <strong>{key}:</strong> {String(value)}
+                                    </li>
                                 ))}
                             </ul>
                         </div>
                     )}
                 </div>
             </div>
+
+            {isReportOpen && (
+                <div className={styles.modalOverlay} onClick={() => !reportLoading && setIsReportOpen(false)}>
+                    <div className={styles.modalCard} onClick={(event) => event.stopPropagation()}>
+                        <div className={styles.modalHead}>
+                            <h3>Пожаловаться на объявление</h3>
+                            <button
+                                type="button"
+                                className={styles.modalClose}
+                                onClick={() => !reportLoading && setIsReportOpen(false)}
+                            >
+                                ×
+                            </button>
+                        </div>
+                        <p className={styles.modalText}>Коротко опишите проблему, чтобы модератору было понятно, что проверить.</p>
+                        <textarea
+                            className={styles.modalTextarea}
+                            placeholder="Например: спам, запрещённый товар, мошенничество..."
+                            value={reportReason}
+                            onChange={(event) => setReportReason(event.target.value)}
+                            rows={5}
+                        />
+                        <div className={styles.modalActions}>
+                            <button
+                                type="button"
+                                className={styles.modalGhost}
+                                onClick={() => !reportLoading && setIsReportOpen(false)}
+                            >
+                                Отмена
+                            </button>
+                            <button
+                                type="button"
+                                className={styles.modalSubmit}
+                                onClick={handleReport}
+                                disabled={reportLoading}
+                            >
+                                {reportLoading ? 'Отправка...' : 'Отправить жалобу'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
