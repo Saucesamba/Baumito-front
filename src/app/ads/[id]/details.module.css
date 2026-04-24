@@ -130,11 +130,9 @@
 }
 
 .noPhoto {
-    display: grid;
-    place-items: center;
+    overflow: hidden;
     min-height: 220px;
     border-radius: 22px;
-    color: var(--color-text-faint);
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(242, 237, 231, 0.92) 100%);
 }
 

@@ -198,8 +198,13 @@ export default function AdEditorForm({
 
             if (nextAdId && images?.length) {
                 for (let index = 0; index < images.length; index += 1) {
+                    const image = images.item(index);
+                    if (!image) {
+                        continue;
+                    }
+
                     const imageFormData = new FormData();
-                    imageFormData.append('image', images[index]);
+                    imageFormData.append('image', image);
                     await api.post(`/ads/${nextAdId}/images`, imageFormData);
                 }
             }
@@ -211,7 +216,7 @@ export default function AdEditorForm({
                 err !== null &&
                 'response' in err &&
                 typeof (err as { response?: { data?: { error?: string } } }).response?.data?.error === 'string'
-                    ? (err as { response?: { data?: { error?: string } } }).response?.data?.error
+                    ? ((err as { response?: { data?: { error?: string } } }).response?.data?.error ?? '')
                     : mode === 'create'
                         ? 'Ошибка при создании объявления'
                         : 'Ошибка при обновлении объявления';

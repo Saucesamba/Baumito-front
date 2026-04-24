@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import api, { resolveMediaUrl } from '@/lib/api';
+import api, { isGeneratedPlaceholderUrl, resolveMediaUrl } from '@/lib/api';
 import { getUserId } from '@/lib/auth';
 import { useNotifications } from '@/context/NotificationContext';
 import styles from './details.module.css';
@@ -116,13 +116,18 @@ export default function AdDetailsPage() {
         return null;
     }
 
-    const images = ad.images?.length
-        ? ad.images
-        : ad.main_image
+    const realImages = Array.isArray(ad.images)
+        ? ad.images.filter((image) => !isGeneratedPlaceholderUrl(image.image_url))
+        : [];
+
+    const images = realImages.length > 0
+        ? realImages
+        : ad.main_image && !isGeneratedPlaceholderUrl(ad.main_image)
             ? [{ id: 'main', image_url: ad.main_image, is_main: true }]
             : [];
 
     const hasImages = images.length > 0;
+    const fallbackImageSrc = '/default.jpg';
 
     const nextPhoto = () => {
         if (!hasImages) {
@@ -185,7 +190,13 @@ export default function AdDetailsPage() {
                                 )}
                             </>
                         ) : (
-                            <div className={styles.noPhoto}>Фотографий нет</div>
+                            <div className={styles.noPhoto}>
+                                <img
+                                    src={fallbackImageSrc}
+                                    alt={`Изображение по умолчанию для ${ad.title}`}
+                                    className={styles.mainImage}
+                                />
+                            </div>
                         )}
                     </div>
                 </div>

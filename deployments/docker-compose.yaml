@@ -1,0 +1,17 @@
+name: frontend
+
+services:
+  app:
+    image: ${FRONTEND_IMAGE:-ghcr.io/your-org/avito-fron:latest}
+    container_name: campus_frontend
+    restart: always
+    pull_policy: always
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      API_BASE_URL: ${API_BASE_URL:-/api/v1}
+      MEDIA_BASE_URL: ${MEDIA_BASE_URL:-http://localhost}
+      ADMIN_ID: ${ADMIN_ID:-}
+      SUPPORT_AD_ID: ${SUPPORT_AD_ID:-}

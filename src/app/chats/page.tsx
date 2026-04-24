@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import Link from 'next/link';
-import api, { resolveMediaUrl } from '@/lib/api';
+import api, { isGeneratedPlaceholderUrl, resolveMediaUrl } from '@/lib/api';
 import styles from './chats.module.css';
 import { useNotifications } from '@/context/NotificationContext';
 
@@ -23,7 +23,29 @@ type AdPreview = {
     id: string;
     title: string;
     main_image?: string | null;
+    images?: Array<{
+        id: string;
+        image_url: string;
+        is_main: boolean;
+    }>;
 };
+
+function getPreviewImageSrc(ad?: AdPreview | null) {
+    if (!ad) {
+        return '/default.jpg';
+    }
+
+    if (Array.isArray(ad.images)) {
+        const realImage = ad.images.find((image) => !isGeneratedPlaceholderUrl(image.image_url));
+        return realImage ? resolveMediaUrl(realImage.image_url) : '/default.jpg';
+    }
+
+    if (ad.main_image && !isGeneratedPlaceholderUrl(ad.main_image)) {
+        return resolveMediaUrl(ad.main_image);
+    }
+
+    return '/default.jpg';
+}
 
 async function enrichChatsWithAds(chatItems: Chat[]) {
     const adEntries = await Promise.all(
@@ -83,7 +105,13 @@ export default function ChatsPage() {
             return;
         }
 
-        handleIncomingMessage(lastMessage);
+        if (lastMessage.content && lastMessage.sender_id) {
+            handleIncomingMessage({
+                chat_id: lastMessage.chat_id,
+                content: lastMessage.content,
+                sender_id: lastMessage.sender_id,
+            });
+        }
     }, [lastMessage]);
 
     useEffect(() => {
@@ -146,14 +174,10 @@ export default function ChatsPage() {
                             >
                                 <div className={styles.chatPreview}>
                                     <div className={styles.chatThumb}>
-                                        {chatAds[chat.ad_id]?.main_image ? (
-                                            <img
-                                                src={resolveMediaUrl(chatAds[chat.ad_id].main_image)}
-                                                alt={chatAds[chat.ad_id].title}
-                                            />
-                                        ) : (
-                                            <span>◌</span>
-                                        )}
+                                        <img
+                                            src={getPreviewImageSrc(chatAds[chat.ad_id])}
+                                            alt={chatAds[chat.ad_id]?.title || `Объявление #${chat.ad_id.substring(0, 8)}`}
+                                        />
                                     </div>
                                     <p className={styles.chatTitle}>
                                         {chatAds[chat.ad_id]?.title || `Объявление #${chat.ad_id.substring(0, 8)}`}
@@ -179,11 +203,10 @@ export default function ChatsPage() {
                             <div className={styles.activeChatHeader}>
                                 <div className={styles.activeChatMeta}>
                                     <div className={styles.activeChatThumb}>
-                                        {activeAd?.main_image ? (
-                                            <img src={resolveMediaUrl(activeAd.main_image)} alt={activeAd.title} />
-                                        ) : (
-                                            <span>◌</span>
-                                        )}
+                                        <img
+                                            src={getPreviewImageSrc(activeAd)}
+                                            alt={activeAd?.title || `Объявление #${activeChat.ad_id.substring(0, 8)}`}
+                                        />
                                     </div>
                                     <h2>{activeAd?.title || `Объявление #${activeChat.ad_id.substring(0, 8)}`}</h2>
                                 </div>

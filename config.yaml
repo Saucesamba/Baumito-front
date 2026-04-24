@@ -1,2 +1,4 @@
 admin_id: "55e855b9-a71e-47f2-abe9-f45bc13ed3f2"
 support_ad_id: "55e855b9-a71e-47f2-abe9-f45bc13ed3f2"
+api_base_url: "https://baumito.space/api/v1"
+media_base_url: "https://media.baumito.space"

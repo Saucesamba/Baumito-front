@@ -1,8 +1,5 @@
 import axios from 'axios';
-
-const API_BASE_URL = 'http://localhost:8080/api/v1';
-
-export const WS_BASE_URL = API_BASE_URL.replace('http://', 'ws://').replace('https://', 'wss://');
+import { getApiBaseUrl, getMediaBaseUrl } from '@/lib/public-app-config';
 
 export function resolveMediaUrl(path?: string | null): string {
     if (!path) {
@@ -13,14 +10,21 @@ export function resolveMediaUrl(path?: string | null): string {
         return path;
     }
 
-    return `http://localhost:8080${path}`;
+    return `${getMediaBaseUrl()}${path}`;
 }
 
-const api = axios.create({
-    baseURL: API_BASE_URL,
-});
+export function isGeneratedPlaceholderUrl(path?: string | null): boolean {
+    if (!path) {
+        return false;
+    }
+
+    return path.includes('placehold.co');
+}
+
+const api = axios.create();
 
 api.interceptors.request.use((config) => {
+    config.baseURL = getApiBaseUrl();
     const token = localStorage.getItem('token');
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;

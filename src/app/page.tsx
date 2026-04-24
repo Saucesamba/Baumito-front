@@ -2,13 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import api, { resolveMediaUrl } from '@/lib/api';
+import api, { isGeneratedPlaceholderUrl, resolveMediaUrl } from '@/lib/api';
 import { getUserRole } from '@/lib/auth';
 import { useNotifications } from '@/context/NotificationContext';
 import SoftSelect from '@/components/SoftSelect';
 import styles from './page.module.css';
 
 type DealType = 'sell' | 'rent' | 'exchange' | 'free';
+
+type AdImage = {
+    id: string;
+    image_url: string;
+    is_main: boolean;
+};
 
 type Ad = {
     id: string;
@@ -17,6 +23,7 @@ type Ad = {
     deal_type: DealType;
     status?: string;
     main_image?: string | null;
+    images?: AdImage[];
 };
 
 type AdsResponse = {
@@ -46,6 +53,19 @@ const dealTypeLabels: Record<DealType, string> = {
     exchange: 'Обмен',
     free: 'Даром',
 };
+
+function getPreviewImageSrc(ad: Ad) {
+    if (Array.isArray(ad.images)) {
+        const realImage = ad.images.find((image) => !isGeneratedPlaceholderUrl(image.image_url));
+        return realImage ? resolveMediaUrl(realImage.image_url) : '/default.jpg';
+    }
+
+    if (ad.main_image && !isGeneratedPlaceholderUrl(ad.main_image)) {
+        return resolveMediaUrl(ad.main_image);
+    }
+
+    return '/default.jpg';
+}
 
 export default function Home() {
     const [ads, setAds] = useState<Ad[]>([]);
@@ -169,8 +189,19 @@ export default function Home() {
             <main className={styles.main}>
                 <section className={`surfacePanel ${styles.introCard}`}>
                     <div className={styles.introCopy}>
-                        <h1>Рекомендации для вас</h1>
-                        <p>Покупка, аренда, переписка и избранное в одном интерфейсе.</p>
+                        <span className={styles.eyebrow}>Campus marketplace</span>
+                        <h1>Каталог объявлений кампуса</h1>
+                        <p>Покупка, аренда и коммуникация в одном строгом и понятном интерфейсе.</p>
+                    </div>
+                    <div className={styles.introMeta}>
+                        <div className={styles.introMetric}>
+                            <span className={styles.introMetricLabel}>Активных позиций</span>
+                            <strong>{total ?? ads.length}</strong>
+                        </div>
+                        <div className={styles.introMetric}>
+                            <span className={styles.introMetricLabel}>Текущая страница</span>
+                            <strong>{page}</strong>
+                        </div>
                     </div>
                 </section>
 
@@ -265,19 +296,16 @@ export default function Home() {
                             <div className={styles.grid}>
                                 {ads.map((ad) => {
                                     const isWarmTone = ad.deal_type === 'rent' || ad.deal_type === 'free';
+                                    const previewImageSrc = getPreviewImageSrc(ad);
 
                                     return (
                                         <Link href={`/ads/${ad.id}`} key={ad.id} className={styles.card}>
                                             <div className={styles.imagePlaceholder}>
-                                                {ad.main_image ? (
-                                                    <img
-                                                        src={resolveMediaUrl(ad.main_image)}
-                                                        alt={ad.title}
-                                                        className={styles.cardImg}
-                                                    />
-                                                ) : (
-                                                    <span>Нет фото</span>
-                                                )}
+                                                <img
+                                                    src={previewImageSrc}
+                                                    alt={ad.title}
+                                                    className={styles.cardImg}
+                                                />
                                             </div>
 
                                             <div className={styles.cardBody}>
@@ -285,7 +313,6 @@ export default function Home() {
                                                     <span className={styles.dealType} data-tone={isWarmTone ? 'orange' : 'green'}>
                                                         {dealTypeLabels[ad.deal_type]}
                                                     </span>
-                                                    <span className={styles.cardMeta}>{isWarmTone ? '⌂' : '✦'}</span>
                                                 </div>
 
                                                 <h3 className={styles.title}>{ad.title}</h3>

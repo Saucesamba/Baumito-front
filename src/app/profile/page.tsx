@@ -2,12 +2,18 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import api, { resolveMediaUrl } from '@/lib/api';
+import api, { isGeneratedPlaceholderUrl, resolveMediaUrl } from '@/lib/api';
 import SoftSelect from '@/components/SoftSelect';
 import styles from './profile.module.css';
 import cardStyles from '../page.module.css';
 
 type DealType = 'sell' | 'rent' | 'exchange' | 'free';
+
+type AdImage = {
+    id: string;
+    image_url: string;
+    is_main: boolean;
+};
 
 type Ad = {
     id: string;
@@ -16,6 +22,7 @@ type Ad = {
     status: string;
     deal_type: DealType;
     main_image?: string | null;
+    images?: AdImage[];
 };
 
 type AdsResponse = {
@@ -37,6 +44,19 @@ const dealTypeLabels: Record<DealType, string> = {
     exchange: 'Обмен',
     free: 'Даром',
 };
+
+function getPreviewImageSrc(ad: Ad) {
+    if (Array.isArray(ad.images)) {
+        const realImage = ad.images.find((image) => !isGeneratedPlaceholderUrl(image.image_url));
+        return realImage ? resolveMediaUrl(realImage.image_url) : '/default.jpg';
+    }
+
+    if (ad.main_image && !isGeneratedPlaceholderUrl(ad.main_image)) {
+        return resolveMediaUrl(ad.main_image);
+    }
+
+    return '/default.jpg';
+}
 
 export default function ProfilePage() {
     const [user, setUser] = useState<User | null>(null);
@@ -131,6 +151,7 @@ export default function ProfilePage() {
                         <div className={cardStyles.grid}>
                             {myAds.map((ad) => {
                                 const isWarmTone = ad.deal_type === 'rent' || ad.deal_type === 'free';
+                                const previewImageSrc = getPreviewImageSrc(ad);
 
                                 return (
                                     <div key={ad.id} className={`${cardStyles.card} ${styles.cardLink}`}>
@@ -139,15 +160,11 @@ export default function ProfilePage() {
                                                 {ad.status}
                                             </span>
                                             <div className={cardStyles.imagePlaceholder}>
-                                                {ad.main_image ? (
-                                                    <img
-                                                        src={resolveMediaUrl(ad.main_image)}
-                                                        alt={ad.title}
-                                                        className={cardStyles.cardImg}
-                                                    />
-                                                ) : (
-                                                    <span>Нет фото</span>
-                                                )}
+                                                <img
+                                                    src={previewImageSrc}
+                                                    alt={ad.title}
+                                                    className={cardStyles.cardImg}
+                                                />
                                             </div>
 
                                             <div className={cardStyles.cardBody}>

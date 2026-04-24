@@ -1,7 +1,8 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import api, { WS_BASE_URL } from '@/lib/api';
+import api from '@/lib/api';
+import { getWsBaseUrl } from '@/lib/public-app-config';
 
 type ToastTone = 'success' | 'error' | 'info';
 
@@ -66,7 +67,7 @@ export const NotificationProvider = ({ children }: { children: React.ReactNode }
         refreshUnread();
 
         const connectWS = () => {
-            ws.current = new WebSocket(`${WS_BASE_URL}/ws?token=${token}`);
+            ws.current = new WebSocket(`${getWsBaseUrl()}/ws?token=${token}`);
 
             ws.current.onmessage = (event) => {
                 const data = JSON.parse(event.data);
